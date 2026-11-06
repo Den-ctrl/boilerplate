@@ -1,0 +1,47 @@
+# PostgreSQL. Local defaults match a stock Postgres.app / Homebrew / docker install
+# (user "postgres", password "password"); override any of them with env vars.
+#
+# Development and production run Solid Queue in its own database. Production also
+# splits Solid Cache and Solid Cable out so each can be tuned or moved independently.
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  username: <%= ENV.fetch("POSTGRES_USER", "postgres") %>
+  password: <%= ENV.fetch("POSTGRES_PASSWORD", "password") %>
+  host: <%= ENV.fetch("DB_HOST", "localhost") %>
+  port: <%= ENV.fetch("DB_PORT", 5432) %>
+
+development:
+  primary:
+    <<: *default
+    database: boilerplate_development
+  queue:
+    <<: *default
+    database: boilerplate_development_queue
+    migrations_paths: db/queue_migrate
+
+# Warning: The database defined as "test" will be erased and
+# re-generated from your development database when you run "rake".
+# Do not set this db to the same as development or production.
+# CI sets DATABASE_URL, which overrides the connection settings below.
+test:
+  <<: *default
+  database: boilerplate_test
+
+production:
+  primary: &primary_production
+    <<: *default
+    database: <%= ENV.fetch("POSTGRES_DB", "boilerplate_production") %>
+  cache:
+    <<: *primary_production
+    database: boilerplate_production_cache
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_production
+    database: boilerplate_production_queue
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *primary_production
+    database: boilerplate_production_cable
+    migrations_paths: db/cable_migrate
