@@ -1,0 +1,17 @@
+Description:
+    Sets up a Rails app to use the boilerplate gem: Postgres database.yml,
+    Solid Queue in development, Tailwind, Procfile worker, bin/setup yarn step,
+    Dockerfile, CI, Devise + Rolify + CanCanCan with User/Role/Ability and the
+    users/roles migrations.
+
+    Existing files that differ are prompted before being overwritten
+    (pass --force to overwrite, --skip to keep yours).
+
+Example:
+    bin/rails generate boilerplate:install
+
+    # App that already has users/roles (e.g. an existing project):
+    bin/rails generate boilerplate:install --skip-auth
+
+    # Only the gem wiring, leave Dockerfile/CI/.node-version alone:
+    bin/rails generate boilerplate:install --skip-project-files
